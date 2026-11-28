@@ -742,9 +742,16 @@ ${delegatorNodeId
     res.json({ ok: true, data: { reportId: id } })
   })
 
+  const ownSender = (nodeId: string | undefined): boolean =>
+    !nodeId || (!!registry.get(nodeId) && nodeId.startsWith(`${deviceId}:`) && /^[A-Za-z0-9._-]+$/.test(nodeId.slice(deviceId.length + 1)))
+  const rejectForeignSender = (res: Response, nodeId: string): void => {
+    res.status(403).json({ ok: false, error: `x-mesh-node must be a registered nodeId on this device (${deviceId}:…), got: ${nodeId}` })
+  }
+
   // ===== Send =====
   app.post("/api/send", async (req: Request, res: Response) => {
     const fromNodeId = req.headers["x-mesh-node"] as string | undefined
+    if (!ownSender(fromNodeId)) { rejectForeignSender(res, fromNodeId as string); return }
     const effectiveFrom = fromNodeId || `${deviceId}:relay`
     const { to, message, type, replyTo, priority, attachments } = req.body
 
@@ -798,6 +805,7 @@ ${delegatorNodeId
   const dispatcher = new DirectDispatcher(validateFullNodeId)
   app.post("/api/dispatch", async (req: Request, res: Response) => {
     const fromNodeId = req.headers["x-mesh-node"] as string | undefined
+    if (!ownSender(fromNodeId)) { rejectForeignSender(res, fromNodeId as string); return }
     const effectiveFrom = fromNodeId || `${deviceId}:relay`
     const { title, payload, to, project, constraints, todoUid } = req.body ?? {}
 
@@ -1026,6 +1034,7 @@ ${delegatorNodeId
   // ===== Broadcast =====
   app.post("/api/broadcast", async (req: Request, res: Response) => {
     const fromNodeId = req.headers["x-mesh-node"] as string | undefined
+    if (!ownSender(fromNodeId)) { rejectForeignSender(res, fromNodeId as string); return }
     const effectiveFrom = fromNodeId || `${deviceId}:relay`
     const { message, type } = req.body
 
