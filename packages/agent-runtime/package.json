@@ -9,7 +9,8 @@
     "agent-stack": "dist/cli.js"
   },
   "scripts": {
-    "build": "tsc"
+    "build": "tsc",
+    "typecheck": "tsc --noEmit"
   },
   "dependencies": {
     "@cc-mesh/codex-seat": "workspace:*",
