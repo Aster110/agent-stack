@@ -10,7 +10,8 @@
     "./types": "./dist/types.js"
   },
   "scripts": {
-    "build": "tsc"
+    "build": "tsc",
+    "typecheck": "tsc --noEmit"
   },
   "dependencies": {
     "qrcode-terminal": "^0.12.0"

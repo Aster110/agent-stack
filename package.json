@@ -4,6 +4,7 @@
   "description": "One agent runtime for computers and servers, with mesh routing and optional WeChat ingress.",
   "scripts": {
     "build": "pnpm -r build",
+    "typecheck": "pnpm -r typecheck",
     "dev": "pnpm --filter @cc-mesh/relay dev",
     "start": "pnpm --filter @cc-mesh/relay start"
   },
