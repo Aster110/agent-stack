@@ -84,9 +84,11 @@ export class WebSocketUplink implements IUplink {
 
   private openOnce(): Promise<void> {
     return new Promise<void>((resolve, reject) => {
-      const ws = this.opts.agent
-        ? new WebSocket(this.opts.hubUrl, { agent: this.opts.agent })
-        : new WebSocket(this.opts.hubUrl)
+      const headers = this.opts.token ? { authorization: `Bearer ${this.opts.token}` } : undefined
+      const ws = new WebSocket(this.opts.hubUrl, {
+        ...(this.opts.agent ? { agent: this.opts.agent } : {}),
+        ...(headers ? { headers } : {}),
+      })
       this.ws = ws
       let settled = false
 
