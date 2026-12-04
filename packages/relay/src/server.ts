@@ -704,6 +704,7 @@ ${delegatorNodeId
       }
       const finalStatus = delivered ? "delivered" : "failed"
       store.updateMessageStatus(msg.id, finalStatus as any)
+      store.restampSeq(msg.id)
       events?.emit("msg:send", { msgId: msg.id, from: msg.from, to: msg.to, status: finalStatus })
       if (delivered) events?.emit("msg:delivered", { msgId: msg.id })
       return { status: finalStatus, notFound: false }

@@ -299,6 +299,10 @@ export class Store {
     `).run(status, deliveredAt, msgId)
   }
 
+  restampSeq(msgId: string): void {
+    this.db.prepare(`UPDATE messages SET seq = ? WHERE id = ?`).run(this.nextSeq(), msgId)
+  }
+
   // 游标式收件箱：WHERE seq>since（含广播 to='*'），ORDER BY seq ASC（单调升序补拉）。
   // since 缺省 0 → 返回全部；limit 缺省 1000（足够大，不再用 50 截断丢早消息）。
   // 向后兼容：旧 number 第二参不再支持，统一 opts 形态。
